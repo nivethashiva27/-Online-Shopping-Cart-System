@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Shopping Cart</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f9fa;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #333;
+    }
+    .product, .cart {
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin: 15px auto;
+      border-radius: 8px;
+      background: #fff;
+      width: 300px;
+    }
+    button {
+      margin-top: 8px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      background: #28a745;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #218838;
+    }
+    #cartItems {
+      list-style: none;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🛒 Online Shopping Cart</h1>
+
+  <!-- Products -->
+  <div class="product">
+    <h3>Product 1</h3>
+    <p>Price: $200</p>
+    <button onclick="addToCart('Product 1', 200, true)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <h3>Product 2</h3>
+    <p>Price: $350</p>
+    <button onclick="addToCart('Product 2', 350, true)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <h3>Product 3</h3>
+    <p>Price: $100</p>
+    <button onclick="addToCart('Product 3', 100, false)">Add to Cart</button>
+  </div>
+
+  <!-- Cart -->
+  <div class="cart">
+    <h2>Your Cart</h2>
+    <ul id="cartItems"></ul>
+    <p id="total">Total: $0</p>
+    <button onclick="applyDiscount()">Apply Discount</button>
+    <button onclick="checkout()">Checkout</button>
+  </div>
+
+  <script>
+    // ✅ Global scope: cart array
+    let cart = [];
+
+    // ✅ Hoisting demo
+    checkout(); // Called before definition (works due to function declaration hoisting)
+
+    var hoistedVar; // var is hoisted but value is undefined
+    console.log("Hoisted variable:", hoistedVar);
+
+    // ✅ Function Expression
+    const addToCart = function(name, price, inStock) {
+      cart.push({ name, price, inStock });
+      displayCart();
+    };
+
+    // ✅ Arrow Function
+    const removeFromCart = (index) => {
+      cart.splice(index, 1);
+      displayCart();
+    };
+
+    // ✅ Function Expression using reduce()
+    const calculateTotal = function() {
+      return cart.reduce((sum, item) => sum + item.price, 0);
+    };
+
+    // ✅ Local scope with discountedPrice
+    const applyDiscount = () => {
+      let total = calculateTotal();
+      let discountedPrice = total; // local scope variable
+      if (total > 500) { // ✅ Block scope
+        {
+          let discount = 50;
+          discountedPrice = total - discount;
+          alert("Discount Applied: $" + discount);
+        }
+      }
+      document.getElementById("total").innerText = "Total: $" + discountedPrice;
+    };
+
+    // ✅ Function Declaration (hoisted)
+    function checkout() {
+      if (cart.length === 0) {
+        console.log("Checkout: Your cart is empty.");
+        return;
+      }
+
+      // some() → Check expensive item
+      let hasExpensive = cart.some(item => item.price > 300);
+      console.log("Cart has expensive item?", hasExpensive);
+
+      // every() → All in stock?
+      let allInStock = cart.every(item => item.inStock);
+      console.log("All items in stock?", allInStock);
+
+      // map() → Add 10% tax
+      let taxed = cart.map(item => ({
+        ...item,
+        price: (item.price * 1.1).toFixed(2)
+      }));
+
+      // join() → Summary
+      let summary = taxed.map(item => `${item.name}: $${item.price}`).join(", ");
+      alert("Checkout Summary: " + summary);
+    }
+
+    // ✅ Display cart dynamically
+    function displayCart() {
+      let cartList = document.getElementById("cartItems");
+      cartList.innerHTML = "";
+      cart.forEach((item, index) => {
+        let li = document.createElement("li");
+        li.textContent = `${item.name} - $${item.price}`;
+        let btn = document.createElement("button");
+        btn.textContent = "Remove";
+        btn.style.background = "red";
+        btn.onclick = () => removeFromCart(index);
+        li.appendChild(btn);
+        cartList.appendChild(li);
+      });
+      document.getElementById("total").innerText = "Total: $" + calculateTotal();
+    }
+  </script>
+</body>
+</html>
